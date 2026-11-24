@@ -1,25 +1,26 @@
 on:
   workflow_call:
 
+permissions: {}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
       contents: read
+    defaults:
+      run:
+        shell: nix develop .#github_actions --command bash -euo pipefail {0}
 
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with: 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           submodules: 'true'
+          persist-credentials: false
 
-      - uses: nixbuild/nix-quick-install-action@2c9db80fb984ceb1bcaa77cdda3fdf8cfba92035 # v34
+      - uses: nixbuild/nix-quick-install-action@9f63be77f412a248c9d9a65a4c82cf066cdf8f0c # v35
         with:
           nix_on_tmpfs: true
-
-      - uses: rrbutani/use-nix-shell-action@59a52b2b9bbfe3cc0e7deb8f9059abe37a439edf # v1.1.0
-        with:
-          devShell: .#github_actions # use a special github actions shell
 
       - name: ensure all pre-commit hooks pass
         run: pre-commit run --all-files --show-diff-on-failure
